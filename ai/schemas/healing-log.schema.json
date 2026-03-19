@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HealingLog",
+  "description": "Persistent log of all auto-healing attempts",
+  "type": "object",
+  "required": ["version", "maxAttemptsPerStep", "confidenceThreshold", "entries"],
+  "properties": {
+    "version": { "type": "string" },
+    "maxAttemptsPerStep": { "type": "integer", "minimum": 1 },
+    "confidenceThreshold": { "type": "number", "minimum": 0, "maximum": 1 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "timestamp", "testFile", "stepDescription", "failureCategory",
+          "originalLocator", "replacementCandidate", "confidenceScore",
+          "patchApplied", "patchDiff", "outcome", "attemptNumber"
+        ],
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "testFile": { "type": "string" },
+          "stepDescription": { "type": "string" },
+          "failureCategory": {
+            "type": "string",
+            "enum": ["locator_issue", "timing_issue", "assertion_mismatch", "test_data_issue", "real_app_bug", "network_error", "auth_issue", "unknown"]
+          },
+          "originalLocator": { "type": "string" },
+          "replacementCandidate": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["strategy", "value", "confidence", "isUnique", "isVisible", "isActionable", "scores"],
+                "properties": {
+                  "strategy": { "type": "string" },
+                  "value": { "type": "string" },
+                  "confidence": { "type": "number" },
+                  "isUnique": { "type": "boolean" },
+                  "isVisible": { "type": "boolean" },
+                  "isActionable": { "type": "boolean" },
+                  "scores": { "type": "object" }
+                }
+              }
+            ]
+          },
+          "confidenceScore": { "type": "number", "minimum": 0, "maximum": 1 },
+          "patchApplied": { "type": "boolean" },
+          "patchDiff": { "type": "string" },
+          "outcome": {
+            "type": "string",
+            "enum": ["success", "failed", "skipped", "awaiting_human"]
+          },
+          "attemptNumber": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

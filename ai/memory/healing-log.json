@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "maxAttemptsPerStep": 3,
+  "confidenceThreshold": 0.85,
+  "entries": []
+}
